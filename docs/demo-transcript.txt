@@ -1,0 +1,84 @@
+
+== SAFE controller
+
+== Boot 1: install, clean journal, start controller (safe)
+CLEAN  last=0  gate=OPEN
+
+== oncectl dose 42  ->  cut the power the moment the dose leaves the machine
+  witness: 1 x WITNESS DOSE 42
+  *** POWER CUT #1 (kill -9 QEMU) ***
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 1    DOSES OF #42 (outside VM): 1   |
+  +--------------------------------------------------+
+
+== Boot 2: power returns... and fails again during recovery
+IN_DOUBT 42  last=0  gate=CLOSED
+  *** POWER CUT #2 (kill -9 QEMU) ***
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 2    DOSES OF #42 (outside VM): 1   |
+  +--------------------------------------------------+
+
+== Boot 3: power stable
+onced: boot, 4 records, torn tail cut: no, last=0, IN_DOUBT 
+onced: outcome unknown for 42
+onced: GATE CLOSED reason=boot
+IN_DOUBT 42  last=0  gate=CLOSED
+$ oncectl dose 42
+REFUSED_IN_DOUBT 42
+$ oncectl dose 43
+REFUSED_IN_DOUBT 42
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 2    DOSES OF #42 (outside VM): 1   |
+  +--------------------------------------------------+
+
+== Operator reconciles #42 against the external witness (1 dose seen)
+OK
+CLEAN  last=42  gate=OPEN
+$ oncectl dose 43
+OK
+  witness lines: #42 = 1, #43 = 1
+
+== NEGATIVE CONTROL: the same two blackouts with a naive retry (-U)
+
+== Boot 1: install, clean journal, start controller -U
+CLEAN  last=0  gate=OPEN
+
+== oncectl dose 42  ->  cut the power the moment the dose leaves the machine
+  witness: 1 x WITNESS DOSE 42
+  *** POWER CUT #1 (kill -9 QEMU) ***
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 1    DOSES OF #42 (outside VM): 1   |
+  +--------------------------------------------------+
+
+== Boot 2: power returns... and fails again during recovery
+IN_DOUBT 42  last=0  gate=CLOSED
+  *** POWER CUT #2 (kill -9 QEMU) ***
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 2    DOSES OF #42 (outside VM): 1   |
+  +--------------------------------------------------+
+
+== Boot 3: power stable
+onced: boot, 4 records, torn tail cut: no, last=0, IN_DOUBT  [UNSAFE MODE]
+onced: outcome unknown for 42
+onced: GATE CLOSED reason=boot
+onced: GATE OPEN
+onced: UNSAFE: resending pending command 42
+onced: DONE 42
+CLEAN  last=42  gate=OPEN
+$ oncectl dose 42
+REFUSED_DUPLICATE
+$ oncectl dose 43
+OK
+
+  +--------------------------------------------------+
+  |  BLACKOUTS: 2    DOSES OF #42 (outside VM): 2   |
+  +--------------------------------------------------+
+
+== RESULT
+  safe controller : 2 blackouts -> #42 delivered 1 time(s), then #43 delivered 1 time(s)
+  naive retry     : 2 blackouts -> #42 delivered 2 time(s)

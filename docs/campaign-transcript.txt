@@ -1,0 +1,24 @@
+cut  1/20  during recovery
+cut  2/20  during idle after #1
+cut  3/20  during dose #2
+cut  4/20  during dose #2
+cut  5/20  during recovery
+cut  6/20  during idle after #2
+cut  7/20  during dose #3
+cut  8/20  during dose #4
+cut  9/20  during idle after #5
+cut 10/20  during recovery
+cut 11/20  during recovery
+cut 12/20  during dose #6
+cut 13/20  during recovery
+cut 14/20  during dose #7
+cut 15/20  during recovery
+cut 16/20  during recovery
+cut 17/20  during idle after #8
+cut 18/20  during recovery
+cut 19/20  during idle after #9
+cut 20/20  during idle after #10
+CLEAN  last=10  gate=CLOSED
+RESULT: 20 power cuts, 9 doses witnessed outside the VM, 0 delivered twice
+        4 reboots found a command in doubt, 4 resends refused,
+        reconciled from the witness: 3 delivered, 1 not delivered
