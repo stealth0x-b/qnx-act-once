@@ -53,7 +53,8 @@ negative control: same cuts, same machine, two doses.
 `host/campaign.sh 20`: 20 power cuts at random moments (during a dose, during recovery,
 while idle). After each reboot a command in doubt is reconciled only from the witness:
 
-```n20 power cuts, 9 doses witnessed outside the VM, 0 delivered twice
+```
+20 power cuts, 9 doses witnessed outside the VM, 0 delivered twice
 4 reboots found a command in doubt, 4 resends refused,
 reconciled from the witness: 3 delivered, 1 not delivered
 ```
